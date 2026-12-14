@@ -38,6 +38,13 @@ def asset(kind: str, legacy_path: str | None, attribution: dict[str, Any]) -> di
     return result
 
 
+def normalize_datetime(value: str) -> str:
+    # Legacy timestamps sometimes omit the UTC designator; PSP requires RFC3339.
+    if value.endswith("Z") or re.search(r"[+-]\\d{2}:\\d{2}$", value):
+        return value
+    return value + "Z"
+
+
 def convert_room(room: dict[str, Any], generated_at: str, db_metadata: dict[str, Any]) -> dict[str, Any]:
     room_id = clean_id(str(room["id"]))
     attribution = room.get("attribution") or {}
@@ -164,7 +171,7 @@ def validate_package(package: dict[str, Any], schema: dict[str, Any]) -> list[st
 
 
 def convert_database(database: dict[str, Any], schema: dict[str, Any]) -> list[dict[str, Any]]:
-    generated_at = database.get("generated_at") or datetime.now(timezone.utc).isoformat()
+    generated_at = normalize_datetime(database.get("generated_at") or datetime.now(timezone.utc).isoformat())
     packages = []
     seen: set[str] = set()
     for room in database.get("rooms", []):
