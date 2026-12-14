@@ -40,7 +40,7 @@ def asset(kind: str, legacy_path: str | None, attribution: dict[str, Any]) -> di
 
 def normalize_datetime(value: str) -> str:
     # Legacy timestamps sometimes omit the UTC designator; PSP requires RFC3339.
-    if value.endswith("Z") or re.search(r"[+-]\\d{2}:\\d{2}$", value):
+    if value.endswith("Z") or re.search(r"[+-]\d{2}:\d{2}$", value):
         return value
     return value + "Z"
 
