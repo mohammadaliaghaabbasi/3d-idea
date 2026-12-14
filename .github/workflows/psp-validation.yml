@@ -5,6 +5,9 @@ on:
     paths:
       - "contracts/psp/**"
       - "scripts/validate_psp.py"
+      - "scripts/legacy_rooms_db_to_psp.py"
+      - "tests/test_legacy_rooms_db_to_psp.py"
+      - "data/rooms_db.json"
       - "requirements-psp.txt"
       - ".github/workflows/psp-validation.yml"
   push:
@@ -12,6 +15,9 @@ on:
     paths:
       - "contracts/psp/**"
       - "scripts/validate_psp.py"
+      - "scripts/legacy_rooms_db_to_psp.py"
+      - "tests/test_legacy_rooms_db_to_psp.py"
+      - "data/rooms_db.json"
       - "requirements-psp.txt"
       - ".github/workflows/psp-validation.yml"
 
@@ -25,3 +31,5 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements-psp.txt
       - run: python scripts/validate_psp.py contracts/psp/1.0.0/examples/modern-3d-villa/room.json --check-assets
+      - run: python scripts/legacy_rooms_db_to_psp.py --check-assets
+      - run: python -m unittest discover -s tests -p "test_legacy_rooms_db_to_psp.py" -v
