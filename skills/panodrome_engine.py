@@ -226,9 +226,20 @@ def geometry_from_plan(plan: dict, pano: str | None) -> dict:
     return geom
 
 
+
+def validate_depth_provenance(source: str, reference: str | None) -> tuple[str, str | None]:
+    """Never infer measured provenance merely from a .npy/PNG filename."""
+    if source == "measured" and not (reference and reference.strip()):
+        raise ValueError(
+            "--depth-source measured requires --depth-reference with sensor/calibration evidence"
+        )
+    return source, reference.strip() if reference else None
+
+
 def run_engine(depth: np.ndarray | None, plan: dict | None, pano: str,
                source_kind: str, source_detail: str,
-               depth_path: str | None = None) -> dict:
+               depth_path: str | None = None,
+               source_reference: str | None = None) -> dict:
     """One entry point, one engine, one output shape."""
     if depth is not None:
         geom = fit_layout(depth)
@@ -240,6 +251,8 @@ def run_engine(depth: np.ndarray | None, plan: dict | None, pano: str,
             print(f"  ! walk budget failed: {exc}")
         geom["engine"] = {"id": ENGINE_ID, "version": ENGINE_VERSION}
         geom["source"] = {"kind": source_kind, "detail": source_detail}
+        if source_reference:
+            geom["source"]["reference"] = source_reference
         if depth_path:
             geom["source"]["depth_file"] = os.path.relpath(depth_path, ROOT)
         n = int(np.count_nonzero(np.isfinite(depth) & (depth > 0)))
@@ -341,9 +354,9 @@ def cmd_info(_args) -> int:
     print("  geometry -> separate metric proxy, the authority for collision")
     print()
     print("Depth sources (explicit, recorded per room):")
-    print("  measured   --depth room.npy | room16.png --depth-scale 1000")
+    print("  measured   --depth room.npy --depth-source measured --depth-reference 'sensor + calibration evidence'")
     print("             (PaGeR-metric-depth, DepthMaster, DA-V2-Hypersim ...)")
-    print("  estimated  --depth-cmd 'python3 my_depth_model.py {pano} {out}'")
+    print("  estimated  (default for --depth files) or --depth-cmd 'python3 my_depth_model.py {pano} {out}'")
     print("  declared   --plan rect:6x4.2:2.8   or   --plan room_plan.json")
     print()
     print("Gates that must pass before a room is written:")
@@ -369,11 +382,18 @@ def cmd_build(args) -> int:
 
     depth = None
     plan = None
+    depth_reference = None
     kind, detail = "", ""
 
     if args.depth:
         depth = load_depth(args.depth, args.depth_scale)
-        kind, detail = "measured", f"metric ERP depth file ({os.path.basename(args.depth)})"
+        try:
+            kind, depth_reference = validate_depth_provenance(
+                args.depth_source, args.depth_reference
+            )
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        detail = f"{kind} ERP depth file ({os.path.basename(args.depth)})"
     elif args.depth_cmd:
         tmpdir = tempfile.mkdtemp(prefix="pano_depth_")
         out = os.path.join(tmpdir, "depth.npy")
@@ -407,7 +427,8 @@ def cmd_build(args) -> int:
             "The engine will not invent a room from a photograph alone."
         )
 
-    geom = run_engine(depth, plan, pano, kind, detail, args.depth)
+    geom = run_engine(depth, plan, pano, kind, detail, args.depth,
+                      depth_reference if depth is not None else None)
     g = geom["gates"]
     print(f"  source      {kind}: {detail}")
     print(f"  area        {geom['area_m2']} m2")
@@ -501,6 +522,11 @@ def main(argv: list[str]) -> int:
     b.add_argument("--depth", help="metric ERP depth (.npy or 16-bit PNG)")
     b.add_argument("--depth-scale", type=float, default=None,
                    help="for 16-bit PNG depth: metres = pixel / scale")
+    b.add_argument("--depth-source", choices=("estimated", "measured"),
+                   default="estimated",
+                   help="provenance of depth input; defaults to estimated (safe)")
+    b.add_argument("--depth-reference",
+                   help="required evidence/source/calibration note when --depth-source measured")
     b.add_argument("--depth-cmd", help="shell command that writes a .npy "
                                        "({pano} and {out} are substituted)")
     b.add_argument("--plan", help="rect:WxD[:ceiling_h] or a plan .json")
