@@ -1,6 +1,6 @@
 # PANODROME — Spatial & Living Architecture Pinterest
 
-> **Repo `mohammadaliaghaabbasi/3d-idea`** · Name locked **2026-11-01** (Issue #1) · `panodrome.com` / `panodrome.io` free at research time — see `docs/11-naming-and-domain.md`.
+> **Canonical workspace: `mohammadaliaghaabbasi/3d-idea-gemini/panodrome-project/`** · `3d-idea` and `panodrome` are automated downstream mirrors · Name locked **2026-11-01** (Issue #1) · `panodrome.com` / `panodrome.io` free at research time — see `docs/11-naming-and-domain.md`.
 
 Transform 360° equirectangular panoramas of real architecture (indoor + outdoor) into
 **walkable 6DoF 3D rooms** — connected by AI-detected **Smart Portals**, with **spatial
@@ -29,7 +29,7 @@ and **[docs/15-walkable-truth-engine.md](docs/15-walkable-truth-engine.md)**.
 
 ## Phase 1 — Core Spatial Engine ✅ (2026-11-01)
 
-The walkable engine is live in `public/` — **10 PolyHaven rooms** (living rooms, lofts,
+The walkable engine is live in `public/` (within this canonical `panodrome-project/` workspace) — **10 PolyHaven rooms** (living rooms, lofts,
 studios, halls, corridors, cafés, vaulted cellars, cabins, a college quadrangle, an
 auditorium) with:
 
@@ -45,21 +45,21 @@ auditorium) with:
 
 ### Run it instantly
 
+From the Gemini repository root:
+
 ```bash
-cd public
-python3 -m http.server 8000     # or: npx serve public
+cd panodrome-project/public
+python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Deploy-ready as a **static site** (GitHub Pages / Cloudflare Pages — no build step):
+### Publishing, synchronization and QA
 
-```bash
-# publish main + update GitHub Issues (needs token in env T):
-T="github_token" bash scripts/publish_phase1.sh
+Gemini `main` is the release authority. Successful Golden Room Regression publishes the project to `3d-idea` and the static app to `panodrome`, then runs browser regression against both mirror copies. Changes made in either mirror create an inbound pull request to Gemini; they are reviewed and tested before being republished. This avoids silent overwrites and merge loops.
 
-# publish public/ as a GitHub Pages site (same token):
-T="github_token" bash scripts/deploy_gh_pages.sh
-```
+Open `/qa/integration.html` on the public deployment to test the live app, runtime assets, PSP data and parity of the two published mirror source markers. Full setup, token permissions and the three-way contribution flow are documented in [docs/24-three-repository-sync.md](docs/24-three-repository-sync.md).
+
+The legacy `publish_phase1.sh` is disabled. `deploy_gh_pages.sh` remains an emergency manual fallback for the public Pages mirror only; it does not update the private project mirror.
 
 ### Re-ingest / extend rooms
 
@@ -100,3 +100,8 @@ python3 skills/ingest_polyhaven.py --only cabin,art_studio
 - Undecided items live in `docs/09-open-questions.md`; once decided → move to the
   owning doc and strike them from the list.
 - Agents: read `MEMORY_STATE.json` at turn start, update it at turn end (see `CLAUDE.md`).
+
+
+## Canonical editing and automatic sync
+
+All Panodrome changes belong in this Gemini workspace under `panodrome-project/`. After merge to Gemini `main`, the Golden Room Regression must pass; then GitHub Actions mirrors the project to `3d-idea` and the static `public/` runtime to `panodrome`. Do not edit either downstream mirror directly. See [the three-repository sync guide](docs/24-three-repository-sync.md).
