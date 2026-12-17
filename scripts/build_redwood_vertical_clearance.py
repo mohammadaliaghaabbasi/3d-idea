@@ -170,12 +170,17 @@ def build_clearance(input_root: Path, geometry_path: Path, navigation_path: Path
       "sampled_frame_count":sampled_frames,"sampled_ray_count":sampled_rays,
       "tested_walkable_cell_count":tested,"clear_cell_count":clear,
       "unsafe_cell_count":unsafe,"unknown_cell_count":unknown,"coverage_ratio":coverage,
+      "cell_evidence":cell_evidence,
       "voxel_evidence":{"observed_free_count":int(free.sum()),"occupied_count":int(occupied.sum()),
                         "unknown_count":int(free.size-np.count_nonzero(free|occupied))},
       "walkability_certified":False,
       "note":"This producer reports vertical visibility only. A diagnostic result is not certification; doorway review and browser evidence remain independent requirements."
     }
     output_path.parent.mkdir(parents=True,exist_ok=True)
+    np.savez_compressed(output_path.with_name("redwood_vertical_clearance_voxels.npz"),
+      observed_free=free,occupied=occupied,voxel_origin=voxel_origin,
+      voxel_size_m=np.asarray(voxel_size),
+      navigation_grid_sha256=np.asarray(report["navigation_grid_sha256"]))
     output_path.write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     return report
 
