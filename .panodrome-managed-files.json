@@ -359,6 +359,7 @@
     "scripts/redwood_rgbd_to_erp.py",
     "scripts/render_faro_to_erp.py",
     "scripts/render_mesh_to_erp.py",
+    "scripts/run-engine-lab-collision.mjs",
     "scripts/run-golden-room.mjs",
     "scripts/run-redwood-grid-collision.mjs",
     "scripts/stage161_furniture_volumes.py",
