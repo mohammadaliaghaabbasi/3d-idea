@@ -42,9 +42,27 @@ The independent FARO wall raster found one possible opening on wall 2:
 
 This is a candidate, not proof of a doorway. An unobserved wall patch can also be an occlusion or scan hole. A human must inspect the source scan and explicitly approve the opening before it can enter the certification gate.
 
-## Next experiment
+## Density experiment — measured comparison
 
-A denser run has been added to the clearance workflow (frame stride 4, pixel stride 8, same voxel size) alongside the baseline run. Compare its per-cell classifications and coverage with the baseline before deciding whether targeted rescan data is necessary.
+Both runs used the exact same FARO source, transform, trajectory, 0.12 m voxel size, 1.85 m agent height, 0.30 m radius, and navigation-grid hash. Only RGB-D sampling density changed.
+
+| Metric | Baseline (8 / 12) | Dense (4 / 8) |
+|---|---:|---:|
+| Sampled frames | 2,742 | 5,483 |
+| Measured depth rays | 4,911,565 | 22,538,870 |
+| Candidate cells | 1,286 | 1,286 |
+| Clear cells | 52 (4.04%) | 34 (2.64%) |
+| Unsafe cells | 488 (37.95%) | 513 (39.89%) |
+| Unknown cells | 746 (58.01%) | 739 (57.46%) |
+| Observed-free voxels | 21,816 | 22,413 |
+| Occupied voxels | 7,748 | 8,566 |
+| Unknown voxels | 25,617 | 24,997 |
+
+The dense run sampled 4.59× as many rays, but clear-cell coverage did not improve: it fell from 4.04% to 2.64%. Unknown cells fell by only 7 (0.55 percentage points), while unsafe cells rose by 25. This is consistent with denser sampling revealing additional occupied evidence rather than resolving the large unobserved vertical regions. It does **not** justify relaxing unknown/unsafe classifications or marking cells free.
+
+## Next engineering step
+
+Stop spending compute on uniform resampling of the same capture. The next useful input is targeted, viewpoint-diverse vertical evidence: additional RGB-D/LiDAR views that directly observe the 0.12–1.85 m capsule volume over candidate walking cells, especially regions currently unknown, plus overhead/ceiling views where the sensor geometry permits. Preserve the current conservative classifier and exact-grid hash binding. Re-run the same baseline/dense comparison only after new source frames and their provenance are available.
 
 ## Certification boundary
 
