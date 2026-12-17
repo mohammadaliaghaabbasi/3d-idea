@@ -370,6 +370,7 @@
     "scripts/validate_psp.py",
     "scripts/validate_psp_collection.py",
     "scripts/validate_redwood_against_faro.py",
+    "scripts/validate_redwood_aligned_faro.py",
     "skills/ai_router.py",
     "skills/bake_splat.py",
     "skills/build_true_3d_room.py",
@@ -408,6 +409,7 @@
     "tests/test_redwood_rgbd_to_erp.py",
     "tests/test_render_mesh_to_erp.py",
     "tests/test_sync_mirrors.py",
-    "tests/test_validate_redwood_against_faro.py"
+    "tests/test_validate_redwood_against_faro.py",
+    "tests/test_validate_redwood_aligned_faro.py"
   ]
 }
